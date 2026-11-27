@@ -1,6 +1,6 @@
 #!/bin/bash
 
-echo "Connection server..."
+echo " ------ Connection au serveur ------ "
 sshpass -p "level00" ssh level00@127.0.0.1 -p 4242 <<EOF
 
 cd /opt/snowcrash/level00
