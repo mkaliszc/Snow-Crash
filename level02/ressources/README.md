@@ -59,5 +59,49 @@ level02     8548  0.0  0.2  10892  4520 pts/1    R+   20:55   0:00 ps aux
 level02     8549  0.0  0.1   6548  2272 pts/1    S+   20:55   0:00 grep --color=auto level02
 ```
 
-flag02 trouver mais comment le lire ???
-a analyser avec file / strings / objdump
+En décompilant kourier on découvre que le code effectue ceci :
+
+```c
+local_470 = open("/tmp/kourier_delivery.tmp",0x241,0x1a4);
+if ((int)local_470 < 0) {
+  piVar2 = __errno_location();
+  pcVar3 = strerror(*piVar2);
+  syslog(3,"open %s: %s","/tmp/kourier_delivery.tmp",pcVar3);
+  closelog();
+}
+else {
+  local_450 = "qi0mauch9ahksha8b6dfe3p0kq\n";
+  sVar4 = strlen("qi0mauch9ahksha8b6dfe3p0kq\n");
+  local_448 = write(local_470,local_450,sVar4);
+```
+
+Le reste du code (tables de routage, manifests, métriques, `sign_package`...) n'est que du décor : des branches gardées par des conditions qui ne se déclenchent jamais (24h d'uptime à la ligne `0x15180 < ...`, `pid % 97 == 0`, le faux magic `0xbebafecaefbeadde` = `deadbeefcafebabe` lu à l'envers). Le seul comportement réel du binaire tient en 3 lignes : il ouvre `/tmp/kourier_delivery.tmp` et y écrit une chaîne codée en dur.
+
+Détail des flags du `open` :
+- `0x241` = `O_WRONLY | O_CREAT | O_TRUNC`
+- `0x1a4` = `0644` en octal → le fichier est **lisible par tout le monde**
+
+Donc `qi0mauch9ahksha8b6dfe3p0kq` n'est pas un secret caché : le programme le recrache dans un fichier monde-lisible.
+
+**1ère méthode — décompilation** (le bloc ci-dessus) : on lit le littéral directement dans le code.
+
+**2ème méthode — `strings`**, plus rapide, sans décompiler :
+```sh
+level02@snowcrash:/opt/snowcrash/level02$ strings kourier | grep -i ahksha
+qi0mauch9ahksha8b6dfe3p0kq
+```
+
+**3ème méthode — le fichier dans `/tmp`**, la plus propre car elle exploite vraiment la faille. Le daemon `kourier` tourne en tant que **flag02** (vu dans le `ps aux` plus haut, PID 644) et a déjà écrit le fichier à son démarrage :
+```sh
+level02@snowcrash:~$ ls -l /tmp/kourier_delivery.tmp
+-rw-r--r-- 1 flag02 flag02 27 Nov 27 19:16 /tmp/kourier_delivery.tmp
+level02@snowcrash:~$ cat /tmp/kourier_delivery.tmp
+qi0mauch9ahksha8b6dfe3p0kq
+```
+
+La vraie faille n'est donc pas "un mot de passe en dur dans le binaire", mais un **processus tournant en flag02 qui dépose un secret dans un chemin prévisible et monde-lisible** (`/tmp`, mode `0644`). Les méthodes 1 et 2 ne font que lire la chaîne dans le fichier du binaire ; seule la 3ème utilise le comportement réel du programme.
+
+Le token récupéré est le mot de passe de level03 :
+```
+qi0mauch9ahksha8b6dfe3p0kq
+```
