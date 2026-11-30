@@ -3,7 +3,7 @@ Arrivé sur le niveau 3
 Le README :
 ```sh
 level03@snowcrash:~$ cat README
-# (rien d'utile, juste une phrase d'ambiance)
+Every Burbclave has rules. Find the loophole.
 ```
 
 Dans le dossier du niveau, un seul fichier, lisible mais pas modifiable :
@@ -80,3 +80,10 @@ burbclave.timer (chaque minute)
 ```
 
 La faille : un service privilégié (flag03) exécute, via `cmake -P`, un fichier dont le chemin final tombe dans un dossier inscriptible par level03. En déposant mon propre `build.cmake` dans `/var/lib/burbclave/staging`, je fais exécuter du code arbitraire en flag03.
+
+
+
+token level03 :
+```sh
+b209ea91ad7a5c2a0b0f4e195ca4
+```
