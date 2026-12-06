@@ -13,3 +13,12 @@ level07@snowcrash:~$ ps
 Bon on est en prison et il faut réussir a sortir je pense
 comment trouver ce jail.py
 et est-ce que c'est vrai ou juste des prints ???
+
+```sh
+level07@snowcrash:~$ 2+2
+4
+```
+
+donc on est bien dans le python dans un bash ca ne fonctionne pas ca
+On doit etre dans une sandbox donc commencer les truc de base 
+les import os, trouver les path etc...
